@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heritage Connect – interaktiv prototyp</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="prototype">
+      <div class="topbar">
+        <div>
+          <h1>Heritage Connect – prototyp</h1>
+          <div class="step-label" id="stepLabel">Vy 1: Digital tidningssida med annons</div>
+        </div>
+        <div class="api-settings" aria-label="Microservice-inställningar">
+          <p class="api-settings-label">Microservices (egna IP/port enligt kurs)</p>
+          <div class="api-settings-grid">
+            <label for="apiCoreUrlInput">Core (8000)</label>
+            <input id="apiCoreUrlInput" data-api-service-input type="text" spellcheck="false" placeholder="http://127.0.0.1:8000" autocomplete="off" />
+            <label for="apiNotificationUrlInput">Meddelande (8001)</label>
+            <input id="apiNotificationUrlInput" data-api-service-input type="text" spellcheck="false" placeholder="http://127.0.0.1:8001" autocomplete="off" />
+            <label for="apiTranslateUrlInput">Översättning (8002)</label>
+            <input id="apiTranslateUrlInput" data-api-service-input type="text" spellcheck="false" placeholder="http://127.0.0.1:8002" autocomplete="off" />
+            <label for="apiGeoUrlInput">Geo (8003)</label>
+            <input id="apiGeoUrlInput" data-api-service-input type="text" spellcheck="false" placeholder="http://127.0.0.1:8003" autocomplete="off" />
+            <label for="apiAiUrlInput">AI (8004)</label>
+            <input id="apiAiUrlInput" data-api-service-input type="text" spellcheck="false" placeholder="http://127.0.0.1:8004" autocomplete="off" />
+          </div>
+          <div class="api-settings-row">
+            <button type="button" id="apiBaseUrlSave" class="btn-secondary">Spara</button>
+            <button type="button" id="apiBaseUrlTest" class="btn-secondary">Testa alla</button>
+          </div>
+          <p class="api-status" id="apiStatus">Laddar API-inställningar…</p>
+        </div>
+      </div>
+
+      <section class="newspaper-screen">
+        <div class="page-card news-site">
+          <header class="news-masthead">
+            <div class="news-topline">
+              <span id="todayDate"></span>
+              <span>Digital upplaga</span>
+            </div>
+            <div class="news-title-row">
+              <h2>DAGSPRESS NYHETER</h2>
+              <div class="news-weather">
+                <strong>Västerås</strong><br />12°C, klart väder
+              </div>
+            </div>
+            <nav class="news-nav" aria-label="Tidningsmeny">
+              <span>Nyheter</span>
+              <span>Kultur</span>
+              <span>Resor</span>
+              <span>Opinion</span>
+              <span>Lokalt</span>
+              <span>Ekonomi</span>
+            </nav>
+          </header>
+
+          <div class="news-layout">
+            <article class="main-article">
+              <div class="headline-block">
+                <h3>Resandet ökar inför sommaren</h3>
+                <p class="lead">Flygplatser och tågstationer rapporterar rekordmånga bokningar. Experter tror på en stark sommar för turistnäringen i Norden.</p>
+              </div>
+
+              <div class="article-column">
+                <img class="article-image" id="newspaperArticleImage" src="engelsbergs-bruk.png" alt="Engelsbergs bruk" />
+                <p>Nya siffror visar att antalet bokade resor har ökat jämfört med samma period förra året.</p>
+                <p>Semesterperioden väntas bli intensiv, särskilt för resenärer som kombinerar natur, kultur och kortare helgresor.</p>
+              </div>
+
+              <div class="article-column">
+                <p>Flera regioner rapporterar samtidigt ett växande intresse för lokala kulturmiljöer. Många vill hitta information snabbt, direkt i mobilen.</p>
+
+                <aside
+                  class="heritage-ad"
+                  aria-label="Annons för Heritage Connect världsarv"
+                  role="button"
+                  tabindex="0"
+                  onclick="openServiceModal('detail')"
+                  onkeydown="handleAdKey(event)"
+                >
+                  <span class="ad-label">Annons</span>
+                  <div class="ad-brand"><span class="ad-mark">H</span><span>Heritage Connect</span></div>
+                  <h4 id="heritageAdTitle" data-i18n-site>Upptäck världsarv nära dig</h4>
+                  <p id="heritageAdTeaser" data-i18n-site>Ett världsarv finns närmare än du tror. Få kort, platsbaserad information om historien bakom platsen, direkt på tidningens språk.</p>
+                  <div class="ad-mini-meta">
+                    <span class="pill" id="heritageDistancePill">Hämtar avstånd…</span>
+                    <span class="pill" id="heritageLangLabel">Svenska</span>
+                  </div>
+                  <button type="button" data-i18n onclick="event.stopPropagation(); openServiceModal('detail')">Se världsarvet nära dig</button>
+                </aside>
+
+                <p>Resebyråerna noterar även ökat intresse för upplevelser där historiska platser och lokala sevärdheter blir en del av resan.</p>
+              </div>
+            </article>
+
+            <aside class="news-side" aria-label="Sidokolumn med nyheter">
+              <div class="side-card">
+                <h4>Senaste nytt</h4>
+                <p>Nya tåglinjer väntas underlätta sommarens resande.</p>
+              </div>
+              <div class="side-card">
+                <h4>Kultur</h4>
+                <p>Flera museer förlänger öppettiderna inför högsäsongen.</p>
+              </div>
+              <div class="side-card">
+                <h4>Lokalt</h4>
+                <p>Guidade visningar lockar fler besökare till historiska miljöer.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="serviceModal" class="service-modal" aria-hidden="true">
+    <div class="service-modal-backdrop" onclick="closeServiceModal()"></div>
+    <div class="service-modal-window" role="dialog" aria-modal="true" aria-label="Heritage Connect världsarvstjänst">
+      <div class="service-modal-header">
+        <div>
+          <strong>Heritage Connect</strong>
+          <div class="modal-progress" id="modalProgress">Steg 1 av 4: Världsarvsinformation</div>
+        </div>
+        <button class="modal-close" onclick="closeServiceModal()" aria-label="Stäng modal">×</button>
+      </div>
+
+      <div class="service-modal-body">
+        <section id="detail" class="modal-step active" data-title="Steg 1 av 4: Världsarvsinformation" data-i18n-title="Steg 1 av 4: Världsarvsinformation">
+          <p class="view-title" data-i18n>VY 2: Detaljvy / Världsarvsinformation</p>
+          <div class="modal-page">
+            <div class="modal-header-row">
+              <button class="back-link" data-i18n onclick="closeServiceModal()">Tillbaka till tidningen</button>
+            </div>
+            <div class="content">
+              <div class="heritage-logo" aria-label="Projektlogga Heritage Connect">
+                <span class="heritage-mark">H</span>
+                <span>Heritage Connect</span>
+              </div>
+              <h2 id="siteDetailTitle" data-i18n-site>Engelsbergs bruk</h2>
+              <div class="meta" id="siteDetailMeta" data-i18n-site>Heritage Connect, Sverige, 1993</div>
+              <div class="image-box">
+                <img id="siteDetailImage" src="engelsbergs-bruk.png" alt="Engelsbergs bruk" />
+              </div>
+              <p id="siteDetailParagraph1" data-i18n-site>Engelsbergs bruk är ett av världens bäst bevarade järnbruk från 1700-talet. Bruket ligger i Västmanland och är ett enastående exempel på industriell verksamhet under ett specifikt skede av Europas teknologiska historia.</p>
+              <p id="siteDetailParagraph2" data-i18n-site>Platsen utsågs till världsarv 1993 och är i dag ett levande museum. Besökare kan ta del av järnbruksmiljön, smedjorna, herrgården och de historiska bostadshusen.</p>
+              <div class="action-stack">
+                <button data-i18n onclick="openModalStep('subscribe')">Prenumerera och få SMS om världsarv nära dig</button>
+              </div>
+              <div class="distance" id="siteDetailDistance">Hämtar avstånd…</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="subscribe" class="modal-step" data-title="Steg 2 av 4: Starta prenumeration" data-i18n-title="Steg 2 av 4: Starta prenumeration">
+          <p class="view-title" data-i18n>VY 4: Starta prenumeration</p>
+          <div class="modal-page">
+            <div class="modal-header-row">
+              <button class="back-link" data-i18n onclick="openModalStep('detail')">Tillbaka</button>
+            </div>
+            <div class="content">
+              <p class="form-intro" id="subscribeSiteIntro" data-i18n-site>Skapa en prenumeration för att få SMS om världsarv nära dig. Konto skapas i samband med betalningen.</p>
+
+              <div class="form-section">
+                <h3 data-i18n>Skapa konto</h3>
+                <p class="small-muted" data-i18n>Ange dina uppgifter och starta prenumerationen.</p>
+                <label id="contactLabel" for="newPhone" data-i18n>Mobilnummer</label>
+                <input id="newPhone" value="+46738100354" />
+
+                <label data-i18n>Välj notiskanal</label>
+                <div class="choice-row" data-choice-group="subscribeChannel">
+                  <div class="choice selected" data-choice-value="sms" onclick="selectChoice(this); updateContactField()"><span data-i18n>SMS</span></div>
+                  <div class="choice" data-choice-value="email" onclick="selectChoice(this); updateContactField()"><span data-i18n>E-post</span></div>
+                </div>
+
+                <p class="small-muted" data-i18n>Betalning i nästa steg via Stripe (Visa/Mastercard). Klarna kommer snart. Kort sparas inte i Heritage Connect.</p>
+
+                <label class="checkbox-line">
+                  <input type="checkbox" checked aria-label="Godkänn villkor och integritetspolicy" />
+                  <span data-i18n>Jag godkänner villkoren och integritetspolicyn</span>
+                </label>
+                <button class="full-width" data-i18n onclick="createSubscriptionDraft()">Gå vidare till betalning</button>
+              </div>
+
+              <div class="divider" data-i18n>eller</div>
+
+              <div class="form-section">
+                <h3 data-i18n>Har du redan ett konto?</h3>
+                <p class="small-muted" data-i18n>Ange ditt registrerade mobilnummer.</p>
+                <label for="loginPhone" data-i18n>Mobilnummer</label>
+                <input id="loginPhone" value="+46738100354" />
+                <button type="button" id="loginSendCodeBtn" class="full-width" data-i18n onclick="sendSmsCode()">Skicka SMS-kod</button>
+                <label for="otp" data-i18n>Engångskod via SMS</label>
+                <input id="otp" placeholder="_ _ _ _ _ _" inputmode="numeric" autocomplete="one-time-code" />
+                <p class="small-muted" data-i18n>Utveckling: efter &quot;Skicka SMS-kod&quot; är koden 123456 (samma som i API-test).</p>
+                <button type="button" id="loginVerifyBtn" class="full-width" data-i18n onclick="loginWithSmsCode()">Logga in</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="payment" class="modal-step" data-title="Steg 3 av 4: Betalning" data-i18n-title="Steg 3 av 4: Betalning">
+          <p class="view-title" data-i18n>VY 5: Betalning</p>
+          <div class="modal-page">
+            <div class="modal-header-row">
+              <button class="back-link" data-i18n onclick="openModalStep('subscribe')">Tillbaka till prenumeration</button>
+            </div>
+            <div class="content">
+              <div class="form-section">
+                <h3 data-i18n>Betala prenumeration</h3>
+                <p class="small-muted" data-i18n>Sammanfattning innan betalning.</p>
+
+                <div class="summary-box" id="paymentSummarySite" data-i18n-site>Prenumeration: världsarv nära dig</div>
+                <div class="summary-box" id="paymentSummaryChannel" data-i18n-site>Prenumeration: SMS om världsarv nära dig</div>
+                <div class="summary-box" data-i18n>Pris: 99 SEK (engångsbetalning, ingen auto-förnyelse)</div>
+                <div class="summary-box" data-i18n>Kort hanteras av betalleverantören – sparas inte i Heritage Connect</div>
+
+                <label data-i18n>Välj betalningsleverantör</label>
+                <div class="choice-row" data-choice-group="paymentPageProvider">
+                  <div class="choice selected" data-provider="stripe" data-choice-value="stripe" onclick="selectPaymentProvider(this)"><span data-i18n>Stripe (Visa/Mastercard)</span></div>
+                  <div class="choice choice-coming-soon" data-provider="klarna" data-choice-value="klarna" onclick="selectPaymentProvider(this)"><span data-i18n>Klarna (kommer snart)</span></div>
+                </div>
+
+                <div id="stripePaymentFields">
+                  <label for="paymentCardType" data-i18n>Korttyp</label>
+                  <div class="choice-row" data-choice-group="paymentCardType">
+                    <div class="choice selected" data-choice-value="visa" onclick="selectChoice(this)"><span data-i18n>Visa</span></div>
+                    <div class="choice" data-choice-value="mastercard" onclick="selectChoice(this)"><span data-i18n>Mastercard</span></div>
+                  </div>
+                  <label for="paymentCardNumber" data-i18n>Kortnummer (test)</label>
+                  <input id="paymentCardNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" value="4242424242424242" />
+                  <div class="choice-row">
+                    <input id="paymentCardExpMonth" type="number" min="1" max="12" placeholder="MM" value="12" />
+                    <input id="paymentCardExpYear" type="number" min="2024" max="2100" placeholder="ÅÅÅÅ" value="2034" />
+                    <input id="paymentCardCvc" type="password" inputmode="numeric" maxlength="4" placeholder="CVC" value="123" />
+                  </div>
+                  <p class="small-muted" data-i18n>Riktig Stripe-betalning kräver PAYMENT_PROVIDER=stripe och STRIPE_SECRET_KEY i .env.</p>
+                </div>
+
+                <label for="paymentReceiptEmail" data-i18n>E-post för kvitto (valfritt)</label>
+                <input id="paymentReceiptEmail" type="email" value="mojgan.ghaffari@gmail.com" placeholder="din@email.com" />
+
+                <button type="button" class="full-width" id="paymentSubmitBtn" data-i18n onclick="paymentComplete()">
+                  Betala och starta prenumeration
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="confirmation" class="modal-step" data-title="Steg 4 av 4: Bekräftelse" data-i18n-title="Steg 4 av 4: Bekräftelse">
+          <p class="view-title" data-i18n>VY 6: Bekräftelse / Prenumeration aktiv</p>
+          <div class="modal-page">
+            <div class="modal-header-row">
+              <button class="back-link" data-i18n onclick="openModalStep('detail')">Tillbaka till världsarvet</button>
+            </div>
+            <div class="content">
+              <div class="status-box" data-i18n>Tack för din prenumeration. Prenumerationen är nu aktiv.</div>
+              <div class="info-box" id="confirmationMessage" data-i18n-site>En bekräftelse skickas till vald notiskanal.</div>
+
+              <div class="settings-row">
+                <h3 data-i18n>NOTISKANAL</h3>
+                <div class="choice-row" data-choice-group="settingsChannel">
+                  <div class="choice selected" data-channel="sms" onclick="updateSettingsChannel(this, 'sms')"><span data-i18n>📱 SMS-notiser</span></div>
+                  <div class="choice" data-channel="email" onclick="updateSettingsChannel(this, 'email')"><span data-i18n>✉️ E-postnotiser</span></div>
+                </div>
+                <div class="small-muted" id="settingsChannelMessage" data-i18n-site>Aktiv kanal: SMS-notiser</div>
+              </div>
+
+              <div class="settings-row">
+                <h3 data-i18n>BETALNINGSINFORMATION</h3>
+                <div class="payment-box" data-i18n>Betalning via Stripe (Visa/Mastercard). Klarna kommer snart. Ingen automatisk förnyelse.</div>
+                <button class="secondary-btn full-width" data-i18n onclick="openModalStep('payment')">Ändra betalningsmetod</button>
+              </div>
+
+              <div class="settings-row">
+                <h3 data-i18n>INNEHÅLLSPREFERENSER</h3>
+                <div class="preference-box" id="preferenceSiteBox" data-i18n-site onclick="togglePreference(this)">Markera som besökt, inga fler SMS om detta världsarv</div>
+              </div>
+
+              <div class="settings-row ai-chat-section">
+                <h3 data-i18n>AI-FRÅGOR (PRENUMERANT)</h3>
+                <p class="small-muted" data-i18n>Ställ frågor om närmaste världsarv. AI svarar från lokala UNESCO-källor (PDF/txt).</p>
+                <label for="aiQuestion" data-i18n>Din fråga</label>
+                <textarea
+                  id="aiQuestion"
+                  rows="3"
+                  placeholder="T.ex. När blev Engelsbergs bruk världsarv?"
+                ></textarea>
+                <button type="button" class="full-width secondary-btn" id="aiAskBtn" data-i18n onclick="askAiAboutSite()">
+                  Ställ fråga till AI
+                </button>
+                <div id="aiAnswerBox" class="ai-answer-box" hidden>
+                  <p class="ai-answer-label" data-i18n>Svar</p>
+                  <p id="aiAnswerText"></p>
+                  <p id="aiSourcesText" class="small-muted"></p>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <h3 data-i18n>PRENUMERATION</h3>
+                <button class="danger-btn full-width" data-i18n onclick="cancelSubscription()">Avsluta prenumeration</button>
+              </div>
+
+              <div class="info-box" data-i18n>Dessa inställningar kräver inloggning och visas bara för aktiva prenumeranter.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/app.js?v=29"></script>
+</body>
+</html>
